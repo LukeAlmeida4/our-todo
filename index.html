@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Our To-Do</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="To-Do">
+<meta name="theme-color" content="#fbf7ff" id="themeColor">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{
+  --bg:#fbf7ff; --text:#3b3550; --muted:#8f88a3; --card-shadow:0 2px 10px rgba(120,100,160,.10);
+  --nav:#ffffffee; --line:rgba(80,60,120,.12); --input:#ffffffcc; --accent:#b79cf2;
+  --c0:#ffe1ec; --c1:#dcefff; --c2:#dcf5e7; --c3:#ffe9d6; --c4:#ebe1ff; --c5:#fff6c9; --arc:#efecf5;
+  --h0:#d6567f; --h1:#3b87c9; --h2:#2f9b68; --h3:#c9783a; --h4:#7b5ccf; --h5:#a8901a; --harc:#8f88a3;
+}
+:root[data-theme=dark]{
+  --bg:#17141f; --text:#ece8f5; --muted:#9a93ae; --card-shadow:0 2px 12px rgba(0,0,0,.35);
+  --nav:#1f1b2bee; --line:rgba(255,255,255,.10); --input:#ffffff12; --accent:#a58be6;
+  --c0:#3a2430; --c1:#222f3f; --c2:#223529; --c3:#3b2e22; --c4:#2d2742; --c5:#38341f; --arc:#25222f;
+  --h0:#ff9db9; --h1:#8fc8ff; --h2:#8ee0b3; --h3:#ffbd8a; --h4:#c3adff; --h5:#f0dc78; --harc:#9a93ae;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Rounded","Segoe UI",Roboto,sans-serif}
+body{display:flex;flex-direction:column;transition:background .25s}
+header{display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 14px) 18px 8px}
+header h1{flex:1;margin:0;font-size:28px;font-weight:800;letter-spacing:-.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.iconbtn{border:0;background:var(--input);color:var(--text);width:38px;height:38px;border-radius:50%;font-size:17px;cursor:pointer;box-shadow:var(--card-shadow)}
+main{flex:1;overflow-y:auto;padding:6px 14px 24px;-webkit-overflow-scrolling:touch}
+.tile{border-radius:20px;margin:12px 0;box-shadow:var(--card-shadow);overflow:hidden}
+.tile>summary{list-style:none;display:flex;align-items:center;gap:8px;padding:14px 16px;font-weight:700;font-size:18px;cursor:pointer;user-select:none}
+.tile>summary::-webkit-details-marker{display:none}
+.tile>summary .count{font-size:13px;font-weight:600;opacity:.7;margin-left:2px}
+.tile>summary .chev{margin-left:auto;transition:transform .2s;font-size:14px;opacity:.7}
+.tile[open]>summary .chev{transform:rotate(90deg)}
+.tile .body{padding:0 12px 14px}
+.item{display:flex;align-items:center;gap:10px;padding:9px 8px;border-radius:12px;background:#ffffff55;margin-bottom:6px}
+:root[data-theme=dark] .item{background:#ffffff0d}
+.item.dragging{opacity:.55;outline:2px dashed var(--accent)}
+.item .txt{flex:1;min-width:0;font-size:16px;line-height:1.3;word-break:break-word;outline:none}
+.item .txt:focus{background:var(--input);border-radius:6px;padding:0 4px}
+.item .grip{touch-action:none;cursor:grab;color:var(--muted);font-size:18px;padding:2px 6px;user-select:none;-webkit-user-select:none;letter-spacing:-2px}
+.chk{appearance:none;-webkit-appearance:none;width:24px;height:24px;border-radius:8px;border:2px solid currentColor;flex:none;margin:0;display:grid;place-content:center;cursor:pointer;background:transparent;opacity:.85}
+.chk:checked{background:currentColor}
+.chk:checked::after{content:"";width:6px;height:11px;border:solid var(--bg);border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.add{display:flex;gap:8px;margin-top:8px}
+.add input{flex:1;border:0;background:var(--input);color:var(--text);padding:11px 14px;border-radius:12px;font-size:16px;outline:none;min-width:0}
+.add input::placeholder{color:var(--muted)}
+.add button{border:0;border-radius:12px;padding:0 16px;font-size:20px;font-weight:700;background:var(--input);color:inherit;cursor:pointer}
+.empty{color:var(--muted);font-size:14px;padding:4px 8px 6px}
+.arcrow .txt{text-decoration:line-through;opacity:.65}
+.arcrow .tag{font-size:11px;color:var(--muted);flex:none}
+.x{border:0;background:none;color:var(--muted);font-size:18px;cursor:pointer;padding:0 4px}
+nav{display:flex;align-items:center;gap:6px;padding:8px 10px calc(env(safe-area-inset-bottom) + 8px);background:var(--nav);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line)}
+#tabs{display:flex;gap:6px;overflow-x:auto;flex:1;scrollbar-width:none}
+#tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;border:0;background:var(--input);color:var(--muted);padding:9px 16px;border-radius:999px;font-size:15px;font-weight:600;cursor:pointer}
+.tab.on{background:var(--accent);color:#fff}
+.newtab{flex:none;border:2px dashed var(--line);background:none;color:var(--muted);width:40px;height:40px;border-radius:50%;font-size:22px;cursor:pointer}
+.modal{position:fixed;inset:0;background:#0006;display:none;align-items:center;justify-content:center;padding:20px;z-index:10}
+.modal.show{display:flex}
+.sheet{background:var(--bg);width:100%;max-width:380px;border-radius:22px;padding:20px;box-shadow:0 10px 40px #0004}
+.sheet h2{margin:0 0 12px;font-size:20px}
+.sheet label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+.sheet input{width:100%;border:0;background:var(--input);color:var(--text);padding:12px 14px;border-radius:12px;font-size:16px;outline:1px solid var(--line)}
+.row{display:flex;gap:8px;margin-top:16px}
+.row button{flex:1;border:0;padding:12px;border-radius:12px;font-size:16px;font-weight:700;cursor:pointer;background:var(--input);color:var(--text)}
+.row .primary{background:var(--accent);color:#fff}
+.row .danger{color:#d6567f}
+#status{font-size:11px;color:var(--muted);text-align:center;padding:2px 0 6px}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">To-Do</h1>
+  <button class="iconbtn" id="menuBtn" title="List settings">⋯</button>
+  <button class="iconbtn" id="themeBtn" title="Light / dark">☾</button>
+</header>
+<div id="status"></div>
+<main id="main"></main>
+<nav><div id="tabs"></div><button class="newtab" id="newBtn" title="New list">+</button></nav>
+
+<div class="modal" id="newModal"><div class="sheet">
+  <h2>New list</h2>
+  <label>Name</label><input id="nlName" placeholder="e.g. Professional" autocomplete="off">
+  <label>Sections (comma separated)</label><input id="nlSecs" value="Need, Want" autocomplete="off">
+  <div class="row"><button id="nlCancel">Cancel</button><button class="primary" id="nlCreate">Create</button></div>
+</div></div>
+
+<div class="modal" id="editModal"><div class="sheet">
+  <h2>List settings</h2>
+  <label>Name</label><input id="elName" autocomplete="off">
+  <label>Sections (comma separated)</label><input id="elSecs" autocomplete="off">
+  <div class="row"><button class="danger" id="elDelete">Delete list</button></div>
+  <div class="row"><button id="elCancel">Cancel</button><button class="primary" id="elSave">Save</button></div>
+</div></div>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import {initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, onSnapshot, setDoc, updateDoc, deleteDoc, writeBatch}
+  from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import {firebaseConfig} from "./firebase-config.js";
+
+const app = initializeApp(firebaseConfig);
+const db = initializeFirestore(app, {localCache: persistentLocalCache({tabManager: persistentMultipleTabManager()})});
+const $ = s => document.querySelector(s);
+const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+
+let lists = [], items = [], current = localStorage.getItem("cur") || null;
+let dragging = false, pendingRender = false, seeded = false, gotLists = false;
+const open = JSON.parse(localStorage.getItem("open") || "{}"); // tile open state
+
+/* ---------- theme ---------- */
+function applyTheme(t){
+  document.documentElement.dataset.theme = t;
+  $("#themeBtn").textContent = t === "dark" ? "☀" : "☾";
+  $("#themeColor").content = t === "dark" ? "#17141f" : "#fbf7ff";
+}
+applyTheme(localStorage.getItem("theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+$("#themeBtn").onclick = () => {
+  const t = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  localStorage.setItem("theme", t); applyTheme(t);
+};
+
+/* ---------- data ---------- */
+onSnapshot(collection(db, "lists"), snap => {
+  lists = snap.docs.map(d => ({id: d.id, ...d.data()})).sort((a, b) => (a.pos || 0) - (b.pos || 0));
+  gotLists = true;
+  if (!snap.metadata.fromCache && snap.empty && !seeded) { seeded = true; seed(); }
+  if (!lists.find(l => l.id === current)) current = lists[0]?.id || null;
+  render();
+}, err => { $("#status").textContent = "Can't reach the database: " + err.code; });
+onSnapshot(collection(db, "items"), snap => {
+  items = snap.docs.map(d => ({id: d.id, ...d.data()}));
+  render();
+});
+function seed(){
+  setDoc(doc(db, "lists", "home"), {name: "Home", pos: 1, sections: ["Need", "Want"]});
+  setDoc(doc(db, "lists", "shopping"), {name: "Shopping", pos: 2, sections: ["Groceries", "Other"]});
+}
+const addItem = (listId, sec, text) => {
+  const id = uid();
+  setDoc(doc(db, "items", id), {listId, sec, text, done: false, order: Date.now()});
+};
+const patch = (id, data) => updateDoc(doc(db, "items", id), data);
+
+/* ---------- render ---------- */
+function render(){
+  if (dragging) { pendingRender = true; return; }
+  const keep = {};
+  document.querySelectorAll(".add input").forEach(i => { keep[i.dataset.sec] = i.value; });
+  const act = document.activeElement, focusSec = act && act.matches?.(".add input") ? act.dataset.sec : null;
+
+  // tabs
+  const tabs = $("#tabs"); tabs.innerHTML = "";
+  lists.forEach(l => {
+    const b = document.createElement("button");
+    b.className = "tab" + (l.id === current ? " on" : ""); b.textContent = l.name;
+    b.onclick = () => { current = l.id; localStorage.setItem("cur", current); $("#main").scrollTop = 0; render(); };
+    tabs.appendChild(b);
+  });
+  const list = lists.find(l => l.id === current);
+  $("#title").textContent = list ? list.name : "To-Do";
+  $("#menuBtn").style.visibility = list ? "visible" : "hidden";
+  const main = $("#main"); const scroll = main.scrollTop; main.innerHTML = "";
+  if (!list) { main.innerHTML = '<p class="empty">' + (gotLists ? "No lists yet. Tap + to make one." : "Loading…") + "</p>"; return; }
+
+  const mine = items.filter(i => i.listId === list.id);
+  list.sections.forEach((name, idx) => {
+    const ci = idx % 6, active = mine.filter(i => !i.done && i.sec === name).sort((a, b) => a.order - b.order);
+    const tile = mk("details", "tile"); tile.style.background = `var(--c${ci})`; tile.style.color = `var(--h${ci})`;
+    const key = list.id + ":" + name; tile.open = open[key] !== false;
+    tile.ontoggle = () => { open[key] = tile.open; localStorage.setItem("open", JSON.stringify(open)); };
+    const sum = mk("summary"); sum.innerHTML = `<span></span><span class="count"></span><span class="chev">▶</span>`;
+    sum.children[0].textContent = name; sum.children[1].textContent = active.length ? active.length : "";
+    tile.appendChild(sum);
+    const body = mk("div", "body"); const wrap = mk("div", "items"); wrap.dataset.sec = name;
+    active.forEach(it => wrap.appendChild(row(it, false)));
+    body.appendChild(wrap);
+    if (!active.length) { const e = mk("div", "empty"); e.textContent = "Nothing here"; e.style.color = "var(--muted)"; wrap.appendChild(e); }
+    const add = mk("div", "add");
+    const inp = mk("input"); inp.placeholder = "Add item"; inp.dataset.sec = name; inp.enterKeyHint = "done"; inp.autocomplete = "off";
+    inp.value = keep[name] || "";
+    const btn = mk("button"); btn.textContent = "+";
+    const go = () => { const t = inp.value.trim(); if (!t) return; addItem(list.id, name, t); inp.value = ""; inp.focus(); };
+    btn.onclick = go; inp.onkeydown = e => { if (e.key === "Enter") go(); };
+    add.append(inp, btn); body.appendChild(add); tile.appendChild(body); main.appendChild(tile);
+  });
+
+  // archive
+  const arc = mine.filter(i => i.done).sort((a, b) => (b.doneAt || 0) - (a.doneAt || 0));
+  const tile = mk("details", "tile"); tile.style.background = "var(--arc)"; tile.style.color = "var(--harc)";
+  const akey = list.id + ":__archive"; tile.open = open[akey] === true;
+  tile.ontoggle = () => { open[akey] = tile.open; localStorage.setItem("open", JSON.stringify(open)); };
+  const sum = mk("summary"); sum.innerHTML = `<span>Archive</span><span class="count"></span><span class="chev">▶</span>`;
+  sum.children[1].textContent = arc.length ? arc.length : ""; tile.appendChild(sum);
+  const body = mk("div", "body");
+  if (!arc.length) { const e = mk("div", "empty"); e.textContent = "Checked-off items land here"; body.appendChild(e); }
+  arc.forEach(it => body.appendChild(row(it, true)));
+  tile.appendChild(body); main.appendChild(tile);
+  main.scrollTop = scroll;
+  if (focusSec != null) { const f = [...document.querySelectorAll(".add input")].find(i => i.dataset.sec === focusSec); f && f.focus(); }
+}
+function mk(tag, cls){ const e = document.createElement(tag); if (cls) e.className = cls; return e; }
+
+function row(it, archived){
+  const r = mk("div", "item" + (archived ? " arcrow" : "")); r.dataset.id = it.id;
+  const c = mk("input", "chk"); c.type = "checkbox"; c.checked = !!it.done;
+  c.onchange = () => patch(it.id, c.checked ? {done: true, doneAt: Date.now()} : {done: false});
+  const t = mk("span", "txt"); t.textContent = it.text;
+  if (!archived) {
+    t.contentEditable = "plaintext-only"; t.enterKeyHint = "done";
+    t.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); t.blur(); } };
+    t.onblur = () => { const v = t.textContent.trim(); if (v && v !== it.text) patch(it.id, {text: v}); else t.textContent = it.text; };
+  }
+  if (archived) {
+    r.append(c, t); const tag = mk("span", "tag"); tag.textContent = it.sec; r.appendChild(tag);
+    const x = mk("button", "x"); x.textContent = "×"; x.title = "Delete forever"; x.onclick = () => deleteDoc(doc(db, "items", it.id)); r.appendChild(x);
+  } else {
+    const g = mk("span", "grip"); g.textContent = "☰"; g.onpointerdown = e => startDrag(e, r, it);
+    r.append(c, t, g);
+  }
+  return r;
+}
+
+/* ---------- drag to reorder ---------- */
+function startDrag(e, el, it){
+  e.preventDefault(); dragging = true; el.classList.add("dragging");
+  const move = ev => {
+    ev.preventDefault();
+    el.style.pointerEvents = "none";
+    const hit = document.elementFromPoint(ev.clientX, ev.clientY);
+    el.style.pointerEvents = "";
+    if (!hit) return;
+    const other = hit.closest(".item:not(.arcrow):not(.dragging)");
+    if (other) {
+      const rect = other.getBoundingClientRect();
+      other.parentNode.insertBefore(el, ev.clientY < rect.top + rect.height / 2 ? other : other.nextSibling);
+    } else {
+      const wrap = hit.closest(".tile")?.querySelector(".items");
+      if (wrap && hit.closest(".tile").querySelector(".items") && !hit.closest(".arcrow")) {
+        const emptyMsg = wrap.querySelector(".empty"); if (emptyMsg) emptyMsg.remove();
+        if (!wrap.contains(el)) wrap.appendChild(el);
+      }
+    }
+    const m = $("#main"), mr = m.getBoundingClientRect();
+    if (ev.clientY < mr.top + 50) m.scrollTop -= 12; else if (ev.clientY > mr.bottom - 50) m.scrollTop += 12;
+  };
+  const up = () => {
+    document.removeEventListener("pointermove", move); document.removeEventListener("pointerup", up); document.removeEventListener("pointercancel", up);
+    el.classList.remove("dragging");
+    const wrap = el.parentNode, sec = wrap.dataset.sec;
+    const sib = n => n && n.classList.contains("item") ? items.find(i => i.id === n.dataset.id) : null;
+    const prev = sib(el.previousElementSibling), next = sib(el.nextElementSibling);
+    let order;
+    if (prev && next) order = (prev.order + next.order) / 2;
+    else if (prev) order = prev.order + 1;
+    else if (next) order = next.order - 1;
+    else order = it.order;
+    dragging = false; pendingRender = false;
+    const data = {order}; if (sec !== it.sec) data.sec = sec;
+    // optimistic local update, then persist
+    Object.assign(it, data); render(); patch(it.id, data);
+  };
+  document.addEventListener("pointermove", move, {passive: false});
+  document.addEventListener("pointerup", up); document.addEventListener("pointercancel", up);
+}
+
+/* ---------- list management ---------- */
+const parseSecs = s => [...new Set(s.split(",").map(x => x.trim()).filter(Boolean))];
+$("#newBtn").onclick = () => { $("#nlName").value = ""; $("#nlSecs").value = "Need, Want"; $("#newModal").classList.add("show"); setTimeout(() => $("#nlName").focus(), 50); };
+$("#nlCancel").onclick = () => $("#newModal").classList.remove("show");
+$("#nlCreate").onclick = () => {
+  const name = $("#nlName").value.trim(), secs = parseSecs($("#nlSecs").value);
+  if (!name || !secs.length) return;
+  const id = uid(); setDoc(doc(db, "lists", id), {name, sections: secs, pos: Date.now()});
+  current = id; localStorage.setItem("cur", id); $("#newModal").classList.remove("show");
+};
+$("#menuBtn").onclick = () => {
+  const l = lists.find(x => x.id === current); if (!l) return;
+  $("#elName").value = l.name; $("#elSecs").value = l.sections.join(", "); $("#editModal").classList.add("show");
+};
+$("#elCancel").onclick = () => $("#editModal").classList.remove("show");
+$("#elSave").onclick = () => {
+  const l = lists.find(x => x.id === current); const name = $("#elName").value.trim(), secs = parseSecs($("#elSecs").value);
+  if (!l || !name || !secs.length) return;
+  updateDoc(doc(db, "lists", l.id), {name, sections: secs});
+  // items whose section was removed move to the first section
+  items.filter(i => i.listId === l.id && !secs.includes(i.sec)).forEach(i => patch(i.id, {sec: secs[0]}));
+  $("#editModal").classList.remove("show");
+};
+$("#elDelete").onclick = async () => {
+  const l = lists.find(x => x.id === current); if (!l) return;
+  if (!confirm(`Delete "${l.name}" and all its items for both of you?`)) return;
+  const b = writeBatch(db); items.filter(i => i.listId === l.id).forEach(i => b.delete(doc(db, "items", i.id)));
+  b.delete(doc(db, "lists", l.id)); await b.commit(); $("#editModal").classList.remove("show");
+};
+document.querySelectorAll(".modal").forEach(m => m.addEventListener("click", e => { if (e.target === m) m.classList.remove("show"); }));
+
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body>
+</html>
