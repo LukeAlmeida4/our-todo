@@ -8,25 +8,27 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="To-Do">
-<meta name="theme-color" content="#fbf7ff" id="themeColor">
+<meta name="theme-color" content="#f1eefb" id="themeColor">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <style>
 :root{
-  --bg:#fbf7ff; --text:#3b3550; --muted:#8f88a3; --card-shadow:0 2px 10px rgba(120,100,160,.10);
-  --nav:#ffffffee; --line:rgba(80,60,120,.12); --input:#ffffffcc; --accent:#b79cf2;
-  --c0:#ffe1ec; --c1:#dcefff; --c2:#dcf5e7; --c3:#ffe9d6; --c4:#ebe1ff; --c5:#fff6c9; --arc:#efecf5;
-  --h0:#d6567f; --h1:#3b87c9; --h2:#2f9b68; --h3:#c9783a; --h4:#7b5ccf; --h5:#a8901a; --harc:#8f88a3;
+  --bg:#f1eefb; --bgimg:linear-gradient(160deg,#e6f0ff 0%,#f1eafc 50%,#fdeee6 100%);
+  --text:#3b3550; --muted:#8a84a0; --card-shadow:0 2px 10px rgba(110,95,170,.12);
+  --nav:#f6f2fcee; --line:rgba(80,60,120,.12); --input:#ffffffb8; --accent:#9b84e8; --mark:#fff;
+  --c0:#e4dcfb; --c1:#d6eafc; --c2:#d5f2e3; --c3:#fbf0c6; --c4:#fce2d2; --c5:#d2f1f1; --arc:#e9e6f2;
+  --h0:#6a4fc7; --h1:#2f7fc0; --h2:#2a9366; --h3:#9a7f10; --h4:#b8683a; --h5:#23888a; --harc:#8a84a0;
 }
 :root[data-theme=dark]{
-  --bg:#17141f; --text:#ece8f5; --muted:#9a93ae; --card-shadow:0 2px 12px rgba(0,0,0,.35);
-  --nav:#1f1b2bee; --line:rgba(255,255,255,.10); --input:#ffffff12; --accent:#a58be6;
-  --c0:#3a2430; --c1:#222f3f; --c2:#223529; --c3:#3b2e22; --c4:#2d2742; --c5:#38341f; --arc:#25222f;
-  --h0:#ff9db9; --h1:#8fc8ff; --h2:#8ee0b3; --h3:#ffbd8a; --h4:#c3adff; --h5:#f0dc78; --harc:#9a93ae;
+  --bg:#16172a; --bgimg:linear-gradient(160deg,#141a2c 0%,#1a1730 55%,#1f1a2b 100%);
+  --text:#ece8f5; --muted:#9a93ae; --card-shadow:0 2px 12px rgba(0,0,0,.35);
+  --nav:#1a1a2eee; --line:rgba(255,255,255,.10); --input:#ffffff14; --accent:#a58be6; --mark:#16172a;
+  --c0:#2d2748; --c1:#1f2e42; --c2:#203428; --c3:#38341f; --c4:#3a2c24; --c5:#1f3536; --arc:#23222f;
+  --h0:#c3adff; --h1:#8fc8ff; --h2:#8ee0b3; --h3:#f0dc78; --h4:#ffbd8a; --h5:#7fdcdc; --harc:#9a93ae;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--text);
+html,body{margin:0;height:100%;background:var(--bg) var(--bgimg) fixed;color:var(--text);
   font-family:-apple-system,BlinkMacSystemFont,"SF Pro Rounded","Segoe UI",Roboto,sans-serif}
 body{display:flex;flex-direction:column;transition:background .25s}
 header{display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 14px) 18px 8px}
@@ -43,12 +45,12 @@ main{flex:1;overflow-y:auto;padding:6px 14px 24px;-webkit-overflow-scrolling:tou
 .item{display:flex;align-items:center;gap:10px;padding:9px 8px;border-radius:12px;background:#ffffff55;margin-bottom:6px}
 :root[data-theme=dark] .item{background:#ffffff0d}
 .item.dragging{opacity:.55;outline:2px dashed var(--accent)}
-.item .txt{flex:1;min-width:0;font-size:16px;line-height:1.3;word-break:break-word;outline:none}
+.item .txt{color:var(--text);flex:1;min-width:0;font-size:16px;line-height:1.3;word-break:break-word;outline:none}
 .item .txt:focus{background:var(--input);border-radius:6px;padding:0 4px}
 .item .grip{touch-action:none;cursor:grab;color:var(--muted);font-size:18px;padding:2px 6px;user-select:none;-webkit-user-select:none;letter-spacing:-2px}
 .chk{appearance:none;-webkit-appearance:none;width:24px;height:24px;border-radius:8px;border:2px solid currentColor;flex:none;margin:0;display:grid;place-content:center;cursor:pointer;background:transparent;opacity:.85}
 .chk:checked{background:currentColor}
-.chk:checked::after{content:"";width:6px;height:11px;border:solid var(--bg);border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.chk:checked::after{content:"";width:6px;height:11px;border:solid var(--mark);border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-1px,-1px)}
 .add{display:flex;gap:8px;margin-top:8px}
 .add input{flex:1;border:0;background:var(--input);color:var(--text);padding:11px 14px;border-radius:12px;font-size:16px;outline:none;min-width:0}
 .add input::placeholder{color:var(--muted)}
@@ -56,7 +58,11 @@ main{flex:1;overflow-y:auto;padding:6px 14px 24px;-webkit-overflow-scrolling:tou
 .empty{color:var(--muted);font-size:14px;padding:4px 8px 6px}
 .arcrow .txt{text-decoration:line-through;opacity:.65}
 .arcrow .tag{font-size:11px;color:var(--muted);flex:none}
-.x{border:0;background:none;color:var(--muted);font-size:18px;cursor:pointer;padding:0 4px}
+.x{border:0;background:none;color:var(--muted);font-size:22px;line-height:1;cursor:pointer;padding:2px 6px;flex:none}
+.clear{border:0;background:var(--input);color:var(--muted);padding:9px 14px;border-radius:12px;font-size:14px;font-weight:600;cursor:pointer;margin-top:4px}
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 76px);transform:translate(-50%,20px);background:#3b3550;color:#fff;padding:10px 16px;border-radius:14px;display:flex;gap:14px;align-items:center;font-size:14px;box-shadow:0 6px 24px #0004;opacity:0;pointer-events:none;transition:.25s;z-index:20;max-width:90vw}
+#toast.show{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
+#toast button{border:0;background:none;color:#cbb8ff;font-weight:800;font-size:14px;cursor:pointer}
 nav{display:flex;align-items:center;gap:6px;padding:8px 10px calc(env(safe-area-inset-bottom) + 8px);background:var(--nav);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line)}
 #tabs{display:flex;gap:6px;overflow-x:auto;flex:1;scrollbar-width:none}
 #tabs::-webkit-scrollbar{display:none}
@@ -83,6 +89,7 @@ nav{display:flex;align-items:center;gap:6px;padding:8px 10px calc(env(safe-area-
   <button class="iconbtn" id="themeBtn" title="Light / dark">☾</button>
 </header>
 <div id="status"></div>
+<div id="toast"></div>
 <main id="main"></main>
 <nav><div id="tabs"></div><button class="newtab" id="newBtn" title="New list">+</button></nav>
 
@@ -120,7 +127,7 @@ const open = JSON.parse(localStorage.getItem("open") || "{}"); // tile open stat
 function applyTheme(t){
   document.documentElement.dataset.theme = t;
   $("#themeBtn").textContent = t === "dark" ? "☀" : "☾";
-  $("#themeColor").content = t === "dark" ? "#17141f" : "#fbf7ff";
+  $("#themeColor").content = t === "dark" ? "#17141f" : "#f1eefb";
 }
 applyTheme(localStorage.getItem("theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
 $("#themeBtn").onclick = () => {
@@ -150,6 +157,21 @@ const addItem = (listId, sec, text) => {
 };
 const patch = (id, data) => updateDoc(doc(db, "items", id), data);
 
+let toastTimer;
+function toast(msg, undo){
+  const t = $("#toast"); t.innerHTML = "";
+  const s = document.createElement("span"); s.textContent = msg; t.appendChild(s);
+  if (undo) { const b = document.createElement("button"); b.textContent = "Undo"; b.onclick = () => { undo(); t.classList.remove("show"); }; t.appendChild(b); }
+  t.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 6000);
+}
+// delete one or more items, with an Undo that restores them exactly
+function removeItems(list){
+  const copies = list.map(({id, ...rest}) => ({id, rest}));
+  const b = writeBatch(db); list.forEach(i => b.delete(doc(db, "items", i.id))); b.commit();
+  const label = list.length === 1 ? "Deleted “" + (list[0].text.length > 28 ? list[0].text.slice(0, 28) + "…" : list[0].text) + "”" : "Cleared " + list.length + " items";
+  toast(label, () => { const r = writeBatch(db); copies.forEach(c => r.set(doc(db, "items", c.id), c.rest)); r.commit(); });
+}
+
 /* ---------- render ---------- */
 function render(){
   if (dragging) { pendingRender = true; return; }
@@ -166,7 +188,6 @@ function render(){
     tabs.appendChild(b);
   });
   const list = lists.find(l => l.id === current);
-  $("#title").textContent = list ? list.name : "To-Do";
   $("#menuBtn").style.visibility = list ? "visible" : "hidden";
   const main = $("#main"); const scroll = main.scrollTop; main.innerHTML = "";
   if (!list) { main.innerHTML = '<p class="empty">' + (gotLists ? "No lists yet. Tap + to make one." : "Loading…") + "</p>"; return; }
@@ -203,6 +224,7 @@ function render(){
   const body = mk("div", "body");
   if (!arc.length) { const e = mk("div", "empty"); e.textContent = "Checked-off items land here"; body.appendChild(e); }
   arc.forEach(it => body.appendChild(row(it, true)));
+  if (arc.length) { const cl = mk("button", "clear"); cl.textContent = "Clear archive"; cl.onclick = () => removeItems(arc); body.appendChild(cl); }
   tile.appendChild(body); main.appendChild(tile);
   main.scrollTop = scroll;
   if (focusSec != null) { const f = [...document.querySelectorAll(".add input")].find(i => i.dataset.sec === focusSec); f && f.focus(); }
@@ -221,10 +243,11 @@ function row(it, archived){
   }
   if (archived) {
     r.append(c, t); const tag = mk("span", "tag"); tag.textContent = it.sec; r.appendChild(tag);
-    const x = mk("button", "x"); x.textContent = "×"; x.title = "Delete forever"; x.onclick = () => deleteDoc(doc(db, "items", it.id)); r.appendChild(x);
+    const x = mk("button", "x"); x.textContent = "×"; x.title = "Delete"; x.onclick = () => removeItems([it]); r.appendChild(x);
   } else {
+    const x = mk("button", "x"); x.textContent = "×"; x.title = "Delete"; x.onclick = () => removeItems([it]);
     const g = mk("span", "grip"); g.textContent = "☰"; g.onpointerdown = e => startDrag(e, r, it);
-    r.append(c, t, g);
+    r.append(c, t, x, g);
   }
   return r;
 }
